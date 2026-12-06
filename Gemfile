@@ -66,7 +66,7 @@ end
 # end
 
 gem "devise"
-gem "rails-i18n", "~> 8.0"
+gem "rails-i18n", "~> 8.1"
 gem "cloudinary"
 
 gem "rack-cors", "~> 3.0"
