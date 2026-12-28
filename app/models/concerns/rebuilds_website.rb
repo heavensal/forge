@@ -42,8 +42,8 @@ module RebuildsWebsite
   def was_public_before_save?
     return false if previously_new_record?
 
-    status_was = status_in_database
-    published_at_was = published_at_in_database
+    status_was = status_before_last_save
+    published_at_was = published_at_before_last_save
     status_was == "published" && published_at_was.present? && published_at_was <= Time.current
   end
 end
