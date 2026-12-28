@@ -26,6 +26,7 @@ fr:
     new_website: Nouveau site
     content: Contenu
     contact_form: API formulaire de contact
+    github_pages_deploy: Déploiement GitHub Pages
     database: Base de données
     edit_account: Modifier le compte
     sign_out: Se déconnecter

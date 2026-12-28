@@ -15,6 +15,7 @@
     <div class="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:flex-wrap">
       <%= link_to t("common.edit"), edit_website_path(@website), class: secondary_button_classes %>
       <%= link_to t("contact_form.title"), website_contact_form_integration_path(@website), class: secondary_button_classes %>
+      <%= link_to t("website_rebuild.title"), website_rebuild_integration_path(@website), class: secondary_button_classes %>
       <%= link_to t("article.heading"), website_articles_path(@website), class: primary_button_classes %>
     </div>
   </div>
@@ -40,6 +41,9 @@
   <div class="<%= content_section_card_classes %> mt-6">
     <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website.show.rebuild") %></h2>
     <p class="mt-2 text-sm text-zinc-500"><%= t("website.show.rebuild_help") %></p>
+    <p class="mt-2 text-sm">
+      <%= link_to t("website_rebuild.title"), website_rebuild_integration_path(@website), class: "text-emerald-400/90 underline decoration-emerald-500/30 underline-offset-2 hover:text-emerald-300" %>
+    </p>
     <ul class="mt-4 space-y-1 text-sm text-zinc-300">
       <li><%= t("website.show.blog_articles", state: @website.imports_articles? ? t("website.show.imported") : t("website.show.not_imported")) %></li>
       <li><%= t("website.show.faqs", state: @website.imports_faqs? ? t("website.show.imported") : t("website.show.not_imported")) %></li>

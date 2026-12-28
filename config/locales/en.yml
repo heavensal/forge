@@ -26,6 +26,7 @@ en:
     new_website: New website
     content: Content
     contact_form: Contact form API
+    github_pages_deploy: GitHub Pages deploy
     database: Database
     edit_account: Edit account
     sign_out: Sign out

@@ -5,26 +5,41 @@ require "test_helper"
 class WebsiteRebuildTest < ActiveSupport::TestCase
   include ActiveJob::TestHelper
 
-  test "article create update and destroy enqueue a rebuild when articles are imported" do
+  test "published article changes enqueue a rebuild when articles are imported" do
     website = build_website(imports_articles: true)
 
     article = nil
-    assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "articles" ]) do
-      article = website.articles.create!(title: "Trajet")
+    assert_no_enqueued_jobs only: DeliverWebsiteRebuildJob do
+      article = website.articles.create!(title: "Brouillon")
     end
     assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "articles" ]) do
-      article.update!(title: "Trajet mis à jour")
+      article.update!(status: "published", published_at: Time.current)
+    end
+    assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "articles" ]) do
+      article.update!(title: "Publié mis à jour")
     end
     assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "articles" ]) do
       article.destroy!
     end
   end
 
-  test "faq and review changes enqueue only their own imported type" do
+  test "creating a published article enqueues a rebuild" do
+    website = build_website(imports_articles: true)
+
+    assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "articles" ]) do
+      website.articles.create!(title: "Live", status: "published", published_at: Time.current)
+    end
+  end
+
+  test "faq and review changes enqueue only their own imported type when published" do
     website = build_website(imports_faqs: true, imports_reviews: true)
 
-    assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "faqs" ]) do
+    assert_no_enqueued_jobs only: DeliverWebsiteRebuildJob do
       website.faqs.create!(question: "Quand ?")
+    end
+    assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "faqs" ]) do
+      faq = website.faqs.order(:id).last
+      faq.update!(status: "published", published_at: Time.current, answer: "Demain")
     end
     assert_enqueued_with(job: DeliverWebsiteRebuildJob, args: [ website.id, "reviews" ]) do
       website.reviews.create!(author: "Ada", content: "Bien", rating: 5, status: "published", published_at: Time.current)
@@ -37,17 +52,17 @@ class WebsiteRebuildTest < ActiveSupport::TestCase
   test "skips the rebuild when the type is not imported, the url is blank, or the site is archived" do
     untouched = build_website
     assert_no_enqueued_jobs only: DeliverWebsiteRebuildJob do
-      untouched.articles.create!(title: "Brouillon")
+      untouched.articles.create!(title: "Brouillon", status: "published", published_at: Time.current)
     end
 
     no_url = build_website(imports_articles: true, rebuild_webhook_url: nil)
     assert_no_enqueued_jobs only: DeliverWebsiteRebuildJob do
-      no_url.articles.create!(title: "Sans URL")
+      no_url.articles.create!(title: "Live", status: "published", published_at: Time.current)
     end
 
     archived = build_website(imports_articles: true, status: "archived")
     assert_no_enqueued_jobs only: DeliverWebsiteRebuildJob do
-      archived.articles.create!(title: "Archivé")
+      archived.articles.create!(title: "Live", status: "published", published_at: Time.current)
     end
   end
 

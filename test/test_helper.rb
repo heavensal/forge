@@ -30,6 +30,20 @@ module ActiveSupport
     def stub_sequence
       @stub_sequence = @stub_sequence.to_i + 1
     end
+
+    def with_env(vars)
+      previous = {}
+      vars.each do |key, value|
+        key = key.to_s
+        previous[key] = ENV.fetch(key, :__missing__)
+        value.nil? ? ENV.delete(key) : ENV[key] = value
+      end
+      yield
+    ensure
+      previous.each do |key, value|
+        value == :__missing__ ? ENV.delete(key) : ENV[key] = value
+      end
+    end
   end
 end
 

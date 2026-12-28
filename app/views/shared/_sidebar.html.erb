@@ -60,6 +60,9 @@
           <%= link_to website_contact_form_integration_path(@website), class: nav_item_classes(controller_name == "contact_form_integrations"), data: { action: "click->mobile-nav#close" } do %>
             <span><%= t("nav.contact_form") %></span>
           <% end %>
+          <%= link_to website_rebuild_integration_path(@website), class: nav_item_classes(controller_name == "website_rebuild_integrations"), data: { action: "click->mobile-nav#close" } do %>
+            <span><%= t("nav.github_pages_deploy") %></span>
+          <% end %>
         </nav>
       </div>
     <% end %>

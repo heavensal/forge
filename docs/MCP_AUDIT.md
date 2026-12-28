@@ -18,7 +18,7 @@ L'API /api/v1 utilise un token permanent de Website, sans identité utilisateur 
 
 ## Publication et limites observées
 
-RebuildsWebsite déclenche après commit (create/update/destroy), y compris les brouillons. Website#schedule_rebuild! vérifie site actif, URL et imports_<type>. DeliverWebsiteRebuildJob appelle WebsiteRebuildWebhook : HTTPS, HMAC timestampé, bearer optionnel, repository_dispatch GitHub possible, retries sur erreurs transitoires. Le site consommateur doit ensuite relire l'API.
+RebuildsWebsite déclenche après commit (create/update/destroy) uniquement quand le contenu est ou était visible sur l'API publique (publié avec published_at passé). Website#schedule_rebuild! vérifie site actif, URL et imports_<type>. DeliverWebsiteRebuildJob appelle WebsiteRebuildWebhook : HTTPS, HMAC timestampé, bearer optionnel, repository_dispatch GitHub possible, retries sur erreurs transitoires. Le site consommateur doit ensuite relire l'API.
 
 - Aucun workflow d'approbation ; une modification de contenu publié est immédiatement visible via l'API.
 - Les reconstructions sont des jobs Active Job (Sidekiq / Redis). Une publication enregistrée ne signifie pas que la reconstruction a été livrée.

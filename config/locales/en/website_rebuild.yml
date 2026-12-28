@@ -1,0 +1,31 @@
+en:
+  website_rebuild:
+    eyebrow: Website
+    title: GitHub Pages deploy
+    page_title: "GitHub Pages deploy — %{name} — Forge"
+    nav: GitHub Pages deploy
+    dispatch_placeholder: https://api.github.com/repos/OWNER/REPO/dispatches
+    intro_html: "Astro brochure sites fetch Forge content <strong class=\"text-zinc-300\">at build time</strong> (articles, FAQs, reviews). Publishing in Forge does not update the live site until a GitHub Actions workflow rebuilds and redeploys the repository. Follow these steps once per site; after that, each <strong class=\"text-zinc-300\">published</strong> create, update, or delete triggers a deploy when the webhook is configured."
+    why: Why a rebuild?
+    why_body_html: Public JSON (<code class="font-mono text-xs text-zinc-500">/api/v1/articles</code>, etc.) is read during <code class="font-mono text-xs text-zinc-500">pnpm run build</code> on GitHub. Without a rebuild, the site keeps the snapshot from the last deploy.
+    workflow: Step 1 — GitHub Actions workflow
+    workflow_help_html: In the site repository, add <code class="font-mono text-zinc-500">repository_dispatch</code> with type <code class="font-mono text-zinc-500">forge-rebuild</code>. The <code class="font-mono text-zinc-500">deploy</code> job should run only on <code class="font-mono text-zinc-500">main</code> or after a Forge dispatch (not on every pull request).
+    pages: Step 2 — GitHub Pages
+    pages_body_html: "Repository <strong class=\"text-zinc-300\">Settings → Pages</strong>: source <strong class=\"text-zinc-300\">GitHub Actions</strong>. Set a custom domain if needed."
+    secrets: Step 3 — Repository secrets
+    secrets_help_html: "Under <strong class=\"text-zinc-300\">Settings → Secrets and variables → Actions</strong>, set at least <code class=\"font-mono text-zinc-500\">FORGE_URL</code> (e.g. <code class=\"font-mono text-zinc-500\">https://forge.1344.fr/api/v1</code>), <code class=\"font-mono text-zinc-500\">FORGE_API_TOKEN</code> (this website's API token), and the <code class=\"font-mono text-zinc-500\">FORGE_ARTICLES_ENABLED</code>, <code class=\"font-mono text-zinc-500\">FORGE_FAQ_ENABLED</code>, <code class=\"font-mono text-zinc-500\">FORGE_REVIEWS_ENABLED</code> flags on the workflow <code class=\"font-mono text-zinc-500\">build</code> step."
+    pat: Step 4 — GitHub token (PAT)
+    pat_body_html: "Create a <strong class=\"text-zinc-300\">fine-grained</strong> personal access token on the site repo with <strong class=\"text-zinc-300\">Contents: Read and write</strong> (required for <code class=\"font-mono text-zinc-500\">repository_dispatch</code>). Keep it for the next step."
+    forge: Step 5 — Forge settings (this site)
+    forge_help_html: "In <strong class=\"text-zinc-300\">Edit website</strong>, set the URL and token below. Tick only the types the repo imports at build time (match <code class=\"font-mono text-zinc-500\">FORGE_*_ENABLED</code> flags). Keep the website <strong class=\"text-zinc-300\">Active</strong>."
+    rebuild_url_label: Rebuild webhook URL
+    rebuild_token_label: Bearer token (GitHub PAT)
+    rebuild_token_missing: Not set — add the PAT under Edit website.
+    rebuild_token_set: Token saved.
+    imports_label: Imported types
+    verify: Step 6 — Verify
+    verify_body_html: Publish or change a <strong class=\"text-zinc-300\">published</strong> article, FAQ, or review. The repo <strong class=\"text-zinc-300\">Actions</strong> tab should start a workflow. After it succeeds, production shows the new content (often 1–3 minutes).
+    payload_title: Payload sent to GitHub
+    payload_help: Forge posts a <code class="font-mono text-zinc-500">repository_dispatch</code>; the workflow can read <code class="font-mono text-zinc-500">github.event.client_payload</code> (content type, domain, timestamp).
+    edit_site: Edit website
+    back: "← Back to website"

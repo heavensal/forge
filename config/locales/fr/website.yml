@@ -55,7 +55,7 @@ fr:
       copy_token: Copier le jeton
       api_secret: Gardez-le secret — quiconque possède le jeton peut gérer le contenu de ce site via l'API.
       rebuild: Reconstruction du site
-      rebuild_help: Créer, modifier ou supprimer un type importé envoie un webhook signé et lance un build. Les types que ce site n'affiche pas sont ignorés.
+      rebuild_help: Créer, modifier ou supprimer un contenu publié (visible sur l'API publique) pour un type importé envoie un webhook signé et lance un build GitHub Pages. Les brouillons et les types non cochés ne déclenchent rien.
       imported: importé
       not_imported: non importé
       blog_articles: "Articles de blog : %{state}"

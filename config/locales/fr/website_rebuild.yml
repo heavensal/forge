@@ -1,0 +1,31 @@
+fr:
+  website_rebuild:
+    eyebrow: Site
+    title: Déploiement GitHub Pages
+    page_title: "Déploiement GitHub Pages — %{name} — Forge"
+    nav: Déploiement GitHub Pages
+    dispatch_placeholder: https://api.github.com/repos/OWNER/REPO/dispatches
+    intro_html: "Les sites vitrines Astro récupèrent le contenu Forge <strong class=\"text-zinc-300\">au moment du build</strong> (articles, FAQ, avis). Une publication dans Forge ne met pas le site en ligne tant qu'un workflow GitHub Actions n'a pas reconstruit et redéployé le dépôt. Suivez ces étapes une fois par site ; ensuite, chaque contenu <strong class=\"text-zinc-300\">publié</strong> (création, mise à jour, suppression) déclenche automatiquement un déploiement si le webhook est configuré."
+    why: Pourquoi un rebuild ?
+    why_body_html: Le JSON public (<code class="font-mono text-xs text-zinc-500">/api/v1/articles</code>, etc.) est lu pendant <code class="font-mono text-xs text-zinc-500">pnpm run build</code> sur GitHub. Sans rebuild, le site affiche l'ancienne version figée au dernier déploiement.
+    workflow: Étape 1 — Workflow GitHub Actions
+    workflow_help_html: Dans le dépôt du site, ajoutez <code class="font-mono text-zinc-500">repository_dispatch</code> avec le type <code class="font-mono text-zinc-500">forge-rebuild</code>. Le job <code class="font-mono text-zinc-500">deploy</code> ne doit tourner que sur <code class="font-mono text-zinc-500">main</code> ou après un dispatch Forge (pas sur chaque pull request).
+    pages: Étape 2 — GitHub Pages
+    pages_body_html: "Réglages du dépôt → <strong class=\"text-zinc-300\">Pages</strong> : source <strong class=\"text-zinc-300\">GitHub Actions</strong>. Configurez le domaine personnalisé si besoin."
+    secrets: Étape 3 — Secrets du dépôt
+    secrets_help_html: "Dans <strong class=\"text-zinc-300\">Settings → Secrets and variables → Actions</strong>, définissez au minimum <code class=\"font-mono text-zinc-500\">FORGE_URL</code> (ex. <code class=\"font-mono text-zinc-500\">https://forge.1344.fr/api/v1</code>), <code class=\"font-mono text-zinc-500\">FORGE_API_TOKEN</code> (jeton API de ce site), et les flags <code class=\"font-mono text-zinc-500\">FORGE_ARTICLES_ENABLED</code>, <code class=\"font-mono text-zinc-500\">FORGE_FAQ_ENABLED</code>, <code class=\"font-mono text-zinc-500\">FORGE_REVIEWS_ENABLED</code> dans l'étape <code class=\"font-mono text-zinc-500\">build</code> du workflow."
+    pat: Étape 4 — Jeton GitHub (PAT)
+    pat_body_html: "Créez un jeton d'accès <strong class=\"text-zinc-300\">fine-grained</strong> sur le dépôt du site avec <strong class=\"text-zinc-300\">Contents : Read and write</strong> (obligatoire pour <code class=\"font-mono text-zinc-500\">repository_dispatch</code>). Conservez-le pour l'étape suivante."
+    forge: Étape 5 — Paramètres Forge (ce site)
+    forge_help_html: "Dans <strong class=\"text-zinc-300\">Modifier le site</strong>, renseignez l'URL et le jeton ci-dessous. Cochez uniquement les types que le dépôt importe au build (alignés sur les flags <code class=\"font-mono text-zinc-500\">FORGE_*_ENABLED</code>). Le site doit rester <strong class=\"text-zinc-300\">Actif</strong>."
+    rebuild_url_label: URL du webhook de reconstruction
+    rebuild_token_label: Jeton bearer (PAT GitHub)
+    rebuild_token_missing: Non renseigné — ajoutez le PAT dans Modifier le site.
+    rebuild_token_set: Jeton enregistré.
+    imports_label: Types importés
+    verify: Étape 6 — Vérification
+    verify_body_html: Publiez ou modifiez un article, une FAQ ou un avis <strong class=\"text-zinc-300\">publié</strong>. L'onglet <strong class=\"text-zinc-300\">Actions</strong> du dépôt doit lancer un workflow. Après succès, le site en production affiche le nouveau contenu (souvent 1 à 3 minutes).
+    payload_title: Charge utile envoyée à GitHub
+    payload_help: Forge envoie un <code class="font-mono text-zinc-500">repository_dispatch</code> ; le workflow peut lire <code class="font-mono text-zinc-500">github.event.client_payload</code> (type de contenu, domaine, horodatage).
+    edit_site: Modifier le site
+    back: "← Retour au site"

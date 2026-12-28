@@ -39,6 +39,13 @@ class WebsiteRebuildWebhookTest < ActiveSupport::TestCase
     assert_equal "v1=#{signature(request)}", request["X-Forge-Signature"]
   end
 
+  test "prefers the central env token for github dispatch" do
+    with_env("FORGE_GITHUB_REBUILD_DISPATCH_TOKEN" => "github_pat_central") do
+      request = deliver!("https://api.github.com/repos/heavensal/arm-services-astro/dispatches")
+      assert_equal "Bearer github_pat_central", request["Authorization"]
+    end
+  end
+
   test "posts the event itself to a generic https hook and omits a blank token" do
     @website.update!(rebuild_webhook_url: "https://hooks.example.com/rebuild", rebuild_webhook_token: nil)
     request = deliver!("https://hooks.example.com/rebuild")

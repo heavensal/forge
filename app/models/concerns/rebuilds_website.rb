@@ -21,10 +21,29 @@ module RebuildsWebsite
 
   def enqueue_website_rebuild
     return if destroyed_by_association
+    return unless website_rebuild_needed?
 
     content_type = self.class.website_rebuild_content_type
     return if content_type.blank?
 
     website&.schedule_rebuild!(content_type)
+  end
+
+  def website_rebuild_needed?
+    return public_for_site? if destroyed?
+
+    was_public_before_save? || public_for_site?
+  end
+
+  def public_for_site?
+    published? && published_at.present? && published_at <= Time.current
+  end
+
+  def was_public_before_save?
+    return false if previously_new_record?
+
+    status_was = status_in_database
+    published_at_was = published_at_in_database
+    status_was == "published" && published_at_was.present? && published_at_was <= Time.current
   end
 end
