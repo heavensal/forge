@@ -41,6 +41,7 @@ Rails.application.routes.draw do
   resources :websites do
     resources :memberships, only: %i[create destroy], controller: "website_memberships"
     resource :contact_form_integration, only: [ :show ], controller: "contact_form_integrations"
+    resource :rebuild_integration, only: [ :show ], controller: "website_rebuild_integrations"
     resources :articles
     resources :article_images, only: [ :create ]
     resources :faqs

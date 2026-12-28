@@ -69,12 +69,15 @@ jobs:
 
 `github.event.client_payload` contains `event` (`content.changed`), `content_type` (`articles`, `faqs`, or `reviews`), `website.domain`, and `updated_at`.
 
-2. Create a fine-grained personal access token for that repository with **Contents: Read and write**. Repository dispatch needs the write permission.
+2. Create a **fine-grained** personal access token with **Contents: Read and write** on each brochure repository (no API to create it — use GitHub **Settings → Developer settings → Fine-grained tokens**). One token can cover several repos.
 
-3. In Forge, edit the website:
+3. Store that PAT as **`FORGE_GITHUB_REBUILD_DISPATCH_TOKEN`** in the `heavensal/forge` GitHub Actions secrets (and in `.kamal/secrets` for local Kamal). Kamal injects it on web and job containers; dispatch calls use this env var before the per-website token in the database.
+
+4. Map domains to repositories in **`config/forge_rebuild_sites.yml`**. Each production deploy runs `bin/rails forge:rebuild:sync_sites` to set dispatch URLs and import checkboxes. You can still edit a website in the UI; re-run the task after changing the YAML.
+
+5. In Forge (or via the sync task), per website:
 
 - Rebuild webhook URL: `https://api.github.com/repos/OWNER/REPO/dispatches`
-- Rebuild bearer token: the personal access token
 - Tick the content types this site fetches at build time (Blog articles, FAQs, Reviews). Match `FORGE_ARTICLES_ENABLED`, `FORGE_FAQ_ENABLED`, and `FORGE_REVIEWS_ENABLED`. Unticked types do not enqueue a rebuild.
 
 The website must stay Active. Forge signs the raw body: header `X-Forge-Timestamp`, and `X-Forge-Signature: v1=` plus the hex HMAC-SHA256 of `{timestamp}.{body}` using the website’s rebuild secret (shown on the website page). It also sends `Authorization: Bearer` with the token above. GitHub starts the workflow when the token is valid; the site reads published content from the Forge API during the build.

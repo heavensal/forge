@@ -1,0 +1,119 @@
+<% content_for :title, t("website_rebuild.page_title", name: @website.name) %>
+<% workflow_example = <<~YAML.strip
+  name: Deploy to GitHub Pages
+  on:
+    push:
+      branches: [main]
+    repository_dispatch:
+      types: [forge-rebuild]
+  permissions:
+    contents: read
+    pages: write
+    id-token: write
+  jobs:
+    build:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        - run: pnpm install && pnpm run build
+          env:
+            FORGE_URL: ${{ secrets.FORGE_URL }}
+            FORGE_API_TOKEN: ${{ secrets.FORGE_API_TOKEN }}
+            FORGE_ARTICLES_ENABLED: "true"
+    deploy:
+      if: github.event_name == 'repository_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+      needs: build
+      # … configure-pages + deploy-pages (see your site repo)
+YAML
+%>
+<% payload_example = {
+  event_type: "forge-rebuild",
+  client_payload: {
+    event: "content.changed",
+    content_type: "articles",
+    website: { domain: @website.domain },
+    updated_at: Time.current.iso8601
+  }
+}.to_json %>
+<% imports = [
+  [t("website.imports_articles"), @website.imports_articles?],
+  [t("website.imports_faqs"), @website.imports_faqs?],
+  [t("website.imports_reviews"), @website.imports_reviews?]
+] %>
+
+<div class="mx-auto w-full max-w-4xl">
+  <p class="text-xs font-medium uppercase tracking-wider text-emerald-500/90"><%= t("website_rebuild.eyebrow") %></p>
+  <h1 class="mt-1 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl"><%= t("website_rebuild.title") %></h1>
+  <p class="mt-2 max-w-2xl text-sm leading-relaxed text-zinc-400"><%= t("website_rebuild.intro_html") %></p>
+
+  <div class="<%= content_section_card_classes %> mt-8">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.why") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.why_body_html") %></p>
+  </div>
+
+  <div class="<%= content_section_card_classes %> mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.workflow") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.workflow_help_html") %></p>
+    <pre class="mt-4 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-[11px] leading-relaxed text-zinc-300 sm:text-sm" translate="no"><%= h workflow_example %></pre>
+  </div>
+
+  <div class="<%= content_section_card_classes %> mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.pages") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.pages_body_html") %></p>
+  </div>
+
+  <div class="<%= content_section_card_classes %> mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.secrets") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.secrets_help_html") %></p>
+    <p class="mt-4 text-xs text-zinc-600"><%= t("website.show.api_token") %></p>
+    <pre class="mt-2 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-3 font-mono text-xs text-emerald-200/90" translate="no"><%= h @website.api_token %></pre>
+  </div>
+
+  <div class="<%= content_section_card_classes %> mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.pat") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.pat_body_html") %></p>
+  </div>
+
+  <div class="<%= content_section_card_classes %> mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.forge") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.forge_help_html") %></p>
+    <dl class="mt-4 space-y-3 text-sm">
+      <div>
+        <dt class="text-xs font-medium uppercase tracking-wide text-zinc-500"><%= t("website_rebuild.rebuild_url_label") %></dt>
+        <dd class="mt-1 break-all font-mono text-xs text-zinc-300 sm:text-sm"><%= @dispatch_url %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium uppercase tracking-wide text-zinc-500"><%= t("website_rebuild.rebuild_token_label") %></dt>
+        <dd class="mt-1 text-zinc-400"><%= @website.rebuild_webhook_token.present? ? t("website_rebuild.rebuild_token_set") : t("website_rebuild.rebuild_token_missing") %></dd>
+      </div>
+      <div>
+        <dt class="text-xs font-medium uppercase tracking-wide text-zinc-500"><%= t("website_rebuild.imports_label") %></dt>
+        <dd class="mt-2">
+          <ul class="space-y-1 text-zinc-300">
+            <% imports.each do |label, on| %>
+              <li><%= label %> — <%= on ? t("website.show.imported") : t("website.show.not_imported") %></li>
+            <% end %>
+          </ul>
+        </dd>
+      </div>
+    </dl>
+    <p class="mt-4">
+      <%= link_to t("website_rebuild.edit_site"), edit_website_path(@website), class: secondary_button_classes %>
+    </p>
+  </div>
+
+  <div class="<%= content_section_card_classes %> mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.payload_title") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.payload_help") %></p>
+    <pre class="mt-4 overflow-x-auto rounded-lg border border-zinc-800 bg-zinc-950 p-4 font-mono text-[11px] leading-relaxed text-zinc-300 sm:text-sm" translate="no"><%= h JSON.pretty_generate(JSON.parse(payload_example)) %></pre>
+  </div>
+
+  <div class="<%= content_section_card_classes %> mt-6">
+    <h2 class="text-sm font-semibold uppercase tracking-wider text-zinc-400"><%= t("website_rebuild.verify") %></h2>
+    <p class="mt-2 text-sm text-zinc-500"><%= t("website_rebuild.verify_body_html") %></p>
+  </div>
+
+  <p class="mt-8">
+    <%= link_to t("website_rebuild.back"), @website, class: secondary_button_classes %>
+  </p>
+</div>

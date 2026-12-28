@@ -63,7 +63,8 @@ class WebsiteRebuildWebhook
     request["User-Agent"] = "Forge-Rebuild/1"
     request["X-Forge-Timestamp"] = timestamp
     request["X-Forge-Signature"] = "v1=#{signature_for(body, timestamp)}"
-    request["Authorization"] = "Bearer #{@website.rebuild_webhook_token}" if @website.rebuild_webhook_token.present?
+    bearer = rebuild_bearer_token(uri)
+    request["Authorization"] = "Bearer #{bearer}" if bearer.present?
     request["Accept"] = github_dispatch?(uri) ? "application/vnd.github+json" : "application/json"
     request["X-GitHub-Api-Version"] = "2022-11-28" if github_dispatch?(uri)
     request.body = body
@@ -138,6 +139,14 @@ class WebsiteRebuildWebhook
 
   def github_dispatch?(uri)
     uri.host == "api.github.com" && GITHUB_DISPATCH_PATH.match?(uri.path)
+  end
+
+  def rebuild_bearer_token(uri)
+    if github_dispatch?(uri)
+      ENV["FORGE_GITHUB_REBUILD_DISPATCH_TOKEN"].presence || @website.rebuild_webhook_token
+    else
+      @website.rebuild_webhook_token
+    end
   end
 
   def signature_for(body, timestamp)

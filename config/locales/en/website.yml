@@ -55,7 +55,7 @@ en:
       copy_token: Copy token
       api_secret: Keep this secret — anyone with the token can manage content for this website via the API.
       rebuild: Site rebuild
-      rebuild_help: Creating, updating, or deleting an imported type sends a signed webhook and starts a build. Types this site does not display are ignored.
+      rebuild_help: Creating, updating, or deleting published content (visible on the public API) for an imported type sends a signed webhook and starts a GitHub Pages build. Drafts and unticked types do not trigger a rebuild.
       imported: imported
       not_imported: not imported
       blog_articles: "Blog articles: %{state}"

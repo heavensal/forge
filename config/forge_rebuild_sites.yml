@@ -1,0 +1,17 @@
+# Brochure sites that receive repository_dispatch (forge-rebuild) from Forge.
+# Keys must match Website#domain. Synced on deploy via bin/rails forge:rebuild:sync_sites.
+#
+# Bearer token: FORGE_GITHUB_REBUILD_DISPATCH_TOKEN (Kamal / GitHub Actions secret).
+# Fine-grained PAT: Contents read+write on each repository listed below.
+
+laurecorrao.fr:
+  repository: heavensal/laurecorrao-astro
+  imports_articles: true
+  imports_faqs: false
+  imports_reviews: false
+
+arm-services-demenagement.fr:
+  repository: heavensal/arm-services-astro
+  imports_articles: false
+  imports_faqs: false
+  imports_reviews: false

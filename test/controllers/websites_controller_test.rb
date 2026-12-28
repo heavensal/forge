@@ -67,6 +67,8 @@ class WebsitesControllerTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     get website_contact_form_integration_path(@other)
     assert_response :not_found
+    get website_rebuild_integration_path(@other)
+    assert_response :not_found
 
     get website_articles_path(@website)
     assert_response :success
